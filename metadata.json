@@ -1,0 +1,6 @@
+{
+  "name": "AdapArt — Arte & Acessibilidade",
+  "description": "Aplicativo de apoio à produção de atividades adaptadas de Arte para alunos com Transtorno do Espectro Autista (TEA).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

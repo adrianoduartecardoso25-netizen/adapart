@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AdapArt — Arte &amp; Acessibilidade</title>
+  <meta name="description" content="O AdapArt é um aplicativo de apoio à produção de atividades adaptadas para alunos com Transtorno do Espectro Autista (TEA).">
+
+  <!-- =========================================================================
+       ESTILOS (CSS) — IDENTIDADE AZUL #0991DE, CARTÕES ARREDONDADOS E WCAG AA
+       ========================================================================= -->
+  <style>
+    /* Variáveis de cor para o Modo Claro (padrão) com contraste mínimo WCAG AA */
+    :root {
+      --cor-marca: #1C9DE8;
+      --cor-cabecalho: #1C9DE8;
+      --cor-botao: #0773B3;
+      --cor-botao-hover: #055C91;
+      --cor-botao-texto: #FFFFFF;
+      --cor-fundo: #F1F7FC;
+      --cor-superficie: #FFFFFF;
+      --cor-superficie-quente: #FAF9F6;
+      --cor-superficie-suave: #EBF6FD;
+      --cor-borda: #DCE6F0;
+      --cor-borda-suave: #C8E4F8;
+      --cor-texto: #0F1E2E;
+      --cor-texto-secundario: #425466;
+      --cor-destaque-texto: #066CA8;
+      --cor-foco: #0991DE;
+      --sombra-suave: 0 4px 16px rgba(15, 30, 46, 0.06);
+    }
+
+    /* Variáveis de cor para o Modo Escuro */
+    html.dark {
+      --cor-marca: #38B2F6;
+      --cor-cabecalho: #10263C;
+      --cor-botao: #38B2F6;
+      --cor-botao-hover: #5EC4FB;
+      --cor-botao-texto: #071522;
+      --cor-fundo: #0B1520;
+      --cor-superficie: #132233;
+      --cor-superficie-quente: #132233;
+      --cor-superficie-suave: #183450;
+      --cor-borda: #243B53;
+      --cor-borda-suave: #2E4F70;
+      --cor-texto: #F1F6FA;
+      --cor-texto-secundario: #B8C9D9;
+      --cor-destaque-texto: #5EC4FB;
+      --cor-foco: #5EC4FB;
+      --sombra-suave: 0 4px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 1rem;
+      line-height: 1.65;
+      background-color: var(--cor-fundo);
+      color: var(--cor-texto);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    body.tela-inicial-ativa {
+      background-color: #1C9DE8;
+    }
+
+    html.dark body.tela-inicial-ativa {
+      background-color: var(--cor-fundo);
+    }
+
+    /* Foco visível bem definido para navegação por teclado */
+    :focus-visible {
+      outline: 3px solid var(--cor-foco);
+      outline-offset: 3px;
+    }
+
+    /* Link de salto acessível */
+    .pular-conteudo {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--cor-botao);
+      color: var(--cor-botao-texto);
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+      z-index: 100;
+    }
+    .pular-conteudo:focus {
+      left: 0.75rem;
+      top: 0.75rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Cabeçalho azul característico do AdapArt (oculto na Tela Inicial) */
+    .cabecalho {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--cor-cabecalho);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(15, 30, 46, 0.08);
+    }
+
+    html.dark .cabecalho {
+      border-bottom: 1px solid var(--cor-borda);
+    }
+
+    .cabecalho-interno {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 0.45rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .cabecalho-esquerda {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .cabecalho-titulo-atual {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    /* Barra superior leve na Tela Inicial */
+    .barra-inicial {
+      background-color: #1C9DE8;
+      padding: 0.75rem 1rem 0.25rem;
+    }
+
+    html.dark .barra-inicial,
+    html.dark .faixa-inicial-azul {
+      background-color: var(--cor-cabecalho);
+    }
+
+    .barra-inicial-interna {
+      max-width: 1024px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .marca-topo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 1.125rem;
+    }
+
+    /* Área principal */
+    .conteudo-principal {
+      flex: 1;
+      width: 100%;
+    }
+
+    .conteiner-tela {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .tela {
+      display: none;
+    }
+
+    .tela.ativa {
+      display: block;
+      animation: surgimentoSuave 0.16s ease-out;
+    }
+
+    @keyframes surgimentoSuave {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.75rem;
+      line-height: 1.25;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.35;
+      font-weight: 700;
+      color: var(--cor-texto);
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .subtitulo-tela {
+      font-size: 1.05rem;
+      color: var(--cor-texto-secundario);
+      margin-bottom: 1.75rem;
+    }
+
+    /* Botões com área de toque mínima garantida de 44x44 px */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.65rem 1.15rem;
+      border-radius: 0.75rem;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primario {
+      background-color: var(--cor-botao);
+      color: var(--cor-botao-texto);
+      border: 1px solid transparent;
+    }
+
+    .btn-primario:hover {
+      background-color: var(--cor-botao-hover);
+    }
+
+    .btn-cabecalho {
+      background-color: #FFFFFF;
+      color: #065280;
+      border: 1px solid transparent;
+      min-height: 28px;
+      min-width: auto;
+      padding: 0.25rem 0.55rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      gap: 0.3rem;
+    }
+
+    .btn-cabecalho .icone {
+      width: 12px;
+      height: 12px;
+    }
+
+    .btn-cabecalho:hover {
+      background-color: #EBF6FD;
+    }
+
+    html.dark .btn-cabecalho {
+      background-color: #183450;
+      color: #F1F6FA;
+      border: 1px solid #2E4F70;
+    }
+
+    html.dark .btn-cabecalho:hover {
+      background-color: #1F4266;
+    }
+
+    .btn-secundario {
+      background-color: var(--cor-superficie);
+      color: var(--cor-texto);
+      border: 1px solid var(--cor-borda);
+    }
+
+    .btn-secundario:hover {
+      background-color: var(--cor-superficie-suave);
+      border-color: var(--cor-marca);
+    }
+
+    .btn-grande {
+      min-height: 54px;
+      padding: 0.9rem 2rem;
+      font-size: 1.125rem;
+      border-radius: 1rem;
+      width: 100%;
+    }
+
+    .icone {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icone-destaque {
+      color: var(--cor-destaque-texto);
+    }
+
+    /* Faixa azul da Tela Inicial */
+    .faixa-inicial-azul {
+      background-color: #1C9DE8;
+      color: #FFFFFF;
+      padding: 0.75rem 1rem 4.25rem;
+    }
+
+    .faixa-inicial-grade {
+      max-width: 1024px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .marca-sub {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #EBF6FD;
+      margin-bottom: 0.4rem;
+    }
+
+    .frase-hero {
+      margin-top: 0.65rem;
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: #F1F8FE;
+      max-width: 560px;
+    }
+
+    .mosaico-arte {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      padding: 0.9rem;
+      border-radius: 1.5rem;
+      background-color: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .mosaico-item {
+      border-radius: 1rem;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .mosaico-azul { background: #EBF6FD; color: #065280; }
+    .mosaico-amarelo { background: #FEF3C7; color: #6B4500; }
+    .mosaico-coral { background: #FFE4E6; color: #881337; }
+    .mosaico-agua { background: #DFF6F8; color: #0D5361; }
+
+    html.dark .mosaico-azul { background: #183450; color: #A9DDFB; }
+    html.dark .mosaico-amarelo { background: #3A2E14; color: #FDE68A; }
+    html.dark .mosaico-coral { background: #3D1B26; color: #FECDD3; }
+    html.dark .mosaico-agua { background: #143942; color: #A5F3FC; }
+
+    .cartao-inicial-envelope {
+      max-width: 1024px;
+      margin: -3rem auto 0;
+      padding: 0 1rem 3rem;
+    }
+
+    .cartao-inicial {
+      background-color: var(--cor-superficie-quente);
+      border: 1px solid var(--cor-borda);
+      border-radius: 1.5rem;
+      padding: 1.75rem;
+      box-shadow: var(--sombra-suave);
+    }
+
+    .cartao-inicial-interno {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .texto-apresentacao {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      font-size: 1.05rem;
+      text-align: justify;
+    }
+
+    .texto-autoria {
+      font-size: 1rem;
+      color: var(--cor-texto-secundario);
+    }
+
+    .acoes-inicial {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding-top: 0.5rem;
+    }
+
+    /* Cartão base */
+    .cartao {
+      background-color: var(--cor-superficie);
+      border: 1px solid var(--cor-borda);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      box-shadow: var(--sombra-suave);
+    }
+
+    /* Banner interno do Menu Principal */
+    .banner-menu {
+      background-color: var(--cor-cabecalho);
+      color: #FFFFFF;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    html.dark .banner-menu {
+      border: 1px solid var(--cor-borda);
+    }
+
+    .banner-menu p {
+      margin-top: 0.35rem;
+      color: #F1F8FE;
+      font-size: 1.05rem;
+    }
+
+    .marca-menu-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .marca-menu-pill {
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0.45rem 1.25rem;
+    }
+
+    html.dark .marca-menu-pill {
+      background: rgba(19, 34, 51, 0.85);
+    }
+
+    .marca-menu-img {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+    }
+
+    html.dark .marca-menu-img {
+      filter: brightness(1.25);
+    }
+
+    .titulo-banner-maos {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--cor-superficie);
+      border: 1px solid var(--cor-borda);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+      box-shadow: var(--sombra-suave);
+    }
+
+    .titulo-banner-maos::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url('/assets/aistudio/sdsdsd_4a6fe1f8.png');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    html.dark .titulo-banner-maos::before {
+      opacity: 0.16;
+    }
+
+    .titulo-banner-maos > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .titulo-banner-maos .subtitulo-tela {
+      margin-bottom: 0;
+    }
+
+    /* Menu Principal */
+    .grade-menu {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .btn-menu {
+      width: 100%;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.35rem;
+      text-align: left;
+      background-color: var(--cor-superficie-suave);
+      border: 1px solid var(--cor-borda-suave);
+      border-radius: 1.5rem;
+      color: var(--cor-texto);
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-menu.btn-menu-branco {
+      background-color: var(--cor-superficie);
+      border-color: var(--cor-borda);
+    }
+
+    .btn-menu:hover {
+      background-color: var(--cor-superficie);
+      border-color: var(--cor-marca);
+    }
+
+    .btn-menu-icone {
+      width: 48px;
+      height: 48px;
+      border-radius: 0.9rem;
+      background-color: var(--cor-superficie);
+      border: 1px solid var(--cor-borda-suave);
+      color: var(--cor-destaque-texto);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-menu-mascote {
+      display: block;
+      height: 88px;
+      width: auto;
+      align-self: flex-start;
+      object-fit: contain;
+    }
+
+    .btn-menu-titulo {
+      display: block;
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .btn-menu-desc {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--cor-texto-secundario);
+    }
+
+    .rodape-menu-acao {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--cor-borda);
+    }
+
+    /* Arcabouços Legais */
+    .lista-leis {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .item-lei {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .lei-categoria {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--cor-destaque-texto);
+      margin-bottom: 0.2rem;
+    }
+
+    .lei-numero {
+      color: var(--cor-destaque-texto);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lei-resumo {
+      margin-top: 0.35rem;
+      color: var(--cor-texto-secundario);
+    }
+
+    /* Vídeos */
+    .grade-videos {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .cartao-video {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .moldura-video {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 1rem;
+      border: 1px solid var(--cor-borda);
+      background-color: #0B1520;
+      margin: 1rem 0;
+    }
+
+    .moldura-video iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Filtro por ano (6º ao 9º ano) + Atividades */
+    .barra-filtros {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      padding: 0.35rem;
+      border-radius: 1rem;
+      background-color: var(--cor-superficie);
+      border: 1px solid var(--cor-borda);
+      margin-bottom: 1.75rem;
+    }
+
+    .btn-filtro {
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border: 0;
+      border-radius: 0.75rem;
+      background: transparent;
+      color: var(--cor-texto-secundario);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-filtro:hover {
+      background-color: var(--cor-superficie-suave);
+      color: var(--cor-texto);
+    }
+
+    .btn-filtro[aria-pressed="true"] {
+      background-color: var(--cor-botao);
+      color: var(--cor-botao-texto);
+    }
+
+    .grade-atividades {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .cartao-atividade {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .atividade-icone-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 1rem;
+      background-color: var(--cor-superficie-suave);
+      border: 1px solid var(--cor-borda-suave);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cor-destaque-texto);
+      margin-bottom: 1rem;
+    }
+
+    /* Cartões de Comunicação Visual */
+    .cartao-comunicacao {
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Referências ABNT */
+    .lista-referencias {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .lista-referencias li {
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--cor-borda);
+    }
+
+    .lista-referencias li:first-child { padding-top: 0; }
+    .lista-referencias li:last-child { padding-bottom: 0; border-bottom: none; }
+
+    /* Sobre e Contato */
+    .grade-sobre {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    /* Rodapé discreto */
+    .rodape {
+      background-color: var(--cor-superficie);
+      border-top: 1px solid var(--cor-borda);
+      padding: 1.25rem 1rem;
+      font-size: 0.9rem;
+      color: var(--cor-texto-secundario);
+    }
+
+    .rodape-interno {
+      max-width: 1024px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    @media (min-width: 640px) {
+      .cabecalho-interno,
+      .barra-inicial,
+      .conteiner-tela,
+      .cartao-inicial-envelope,
+      .rodape-interno {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+
+      .faixa-inicial-azul {
+        padding: 2rem 1.5rem 5.5rem;
+      }
+
+      .cartao-inicial {
+        padding: 2.5rem;
+      }
+
+      h1 { font-size: 2.15rem; }
+
+      .btn-grande {
+        width: auto;
+        min-width: 220px;
+      }
+
+      .acoes-inicial {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .grade-menu {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .item-lei {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .grade-sobre {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .rodape-interno {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .cabecalho-titulo-atual {
+        display: inline-flex;
+      }
+
+      .faixa-inicial-grade {
+        grid-template-columns: 7fr 5fr;
+      }
+
+      .grade-menu {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .grade-videos {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .grade-atividades {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#conteudo-principal" class="pular-conteudo">Ir para o conteúdo principal</a>
+
+  <!-- Cabeçalho padrão (oculto na Tela Inicial) -->
+  <header id="cabecalho-navegacao" class="cabecalho" hidden>
+    <div class="cabecalho-interno">
+      <div class="cabecalho-esquerda">
+        <button type="button" id="btn-voltar" class="btn btn-cabecalho">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="m12 19-7-7 7-7"></path>
+          </svg>
+          <span>Voltar</span>
+        </button>
+
+        <button type="button" id="btn-atalho-menu" class="btn btn-cabecalho" hidden>
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+          <span>Menu</span>
+        </button>
+      </div>
+
+      <span id="titulo-barra-superior" class="cabecalho-titulo-atual">Menu Principal</span>
+
+      <button type="button" class="btn btn-cabecalho btn-tema" aria-pressed="false">
+        <svg class="icone icone-tema" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+        <span class="texto-tema">Modo escuro</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Barra superior leve visível apenas na Tela Inicial -->
+  <div id="barra-tema-inicial" class="barra-inicial">
+    <div class="barra-inicial-interna" style="justify-content: flex-end;">
+      <button type="button" class="btn btn-cabecalho btn-tema" aria-pressed="false">
+        <svg class="icone icone-tema" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+        <span class="texto-tema">Modo escuro</span>
+      </button>
+    </div>
+  </div>
+
+  <main id="conteudo-principal" class="conteudo-principal">
+
+    <!-- =======================================================================
+         TELA 1: TELA INICIAL (APRESENTAÇÃO + BOAS-VINDAS)
+         ======================================================================= -->
+    <section id="tela-inicial" class="tela ativa" aria-labelledby="h1-inicial">
+      <div class="faixa-inicial-azul">
+        <div style="max-width: 720px; margin: 0 auto; text-align: center;">
+          <h1 id="h1-inicial" tabindex="-1" class="sr-only">AdapArt — Arte &amp; Acessibilidade</h1>
+          <img
+            src="/assets/aistudio/PNG_Longo_sem_fundo_92a2c120.png"
+            alt="Logotipo do AdapArt — Arte &amp; Acessibilidade, com o mascote onça-pintada usando óculos, segurando um pincel e crachá de conscientização do autismo"
+            style="display: block; margin: 0 auto; width: 100%; max-width: 320px; height: auto;"
+          >
+        </div>
+      </div>
+
+      <div class="cartao-inicial-envelope">
+        <div class="cartao-inicial">
+          <div class="cartao-inicial-interno">
+            <div class="texto-apresentacao">
+              <p><strong>Bem-vindo! Este é um espaço pensado para fortalecer a inclusão na sala de aula. Aqui, você encontra caminhos práticos para adaptar atividades respeitando as diferentes formas de aprender, com tutoriais, referenciais e modelos editáveis.</strong></p>
+              <p>O AdapArt é um aplicativo de apoio à produção de atividades adaptadas para alunos com Transtorno do Espectro Autista (TEA).</p>
+              <p class="texto-autoria">Aplicativo desenvolvido por Adriano Duarte Cardoso, sob orientação da Dra. Karilane Maria Silvino Rodrigues, no Mestrado Profissional em Educação Inclusiva em Rede Nacional (PROFEI).</p>
+            </div>
+
+            <div class="acoes-inicial">
+              <button type="button" id="btn-entrar" class="btn btn-primario btn-grande">
+                <span>Entrar</span>
+                <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </button>
+              <span class="texto-autoria">Anos Finais do Ensino Fundamental · 6º ao 9º ano</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TELA 2: MENU PRINCIPAL
+         ======================================================================= -->
+    <section id="tela-menu" class="tela conteiner-tela" aria-labelledby="h1-menu">
+      <h1 id="h1-menu" tabindex="-1" class="sr-only">Menu Principal</h1>
+
+      <div class="titulo-banner-maos">
+        <div class="marca-menu-wrap">
+          <div class="marca-menu-pill">
+            <img
+              src="/assets/aistudio/nome_e425ecec.png"
+              alt="AdapArt — Arte &amp; Acessibilidade"
+              class="marca-menu-img"
+            >
+          </div>
+        </div>
+      </div>
+
+      <nav aria-label="Navegação principal do AdapArt">
+        <ul class="grade-menu">
+          <li>
+            <button type="button" class="btn-menu" data-destino="tela-leis">
+              <img src="/assets/aistudio/AdapArt_ARTE___ACESSIBILIDADE__1__26353520.png" alt="" class="btn-menu-mascote">
+              <span>
+                <span class="btn-menu-titulo">Arcabouços legais</span>
+                <span class="btn-menu-desc">Leis e normas sobre inclusão e adaptação escolar.</span>
+              </span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" class="btn-menu" data-destino="tela-videos">
+              <img src="/assets/aistudio/video_2280eb7f.png" alt="" class="btn-menu-mascote">
+              <span>
+                <span class="btn-menu-titulo">Vídeos</span>
+                <span class="btn-menu-desc">Tutoriais em vídeo de como adaptar na prática.</span>
+              </span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" class="btn-menu" data-destino="tela-atividades">
+              <img src="/assets/aistudio/atividade_51093508.png" alt="" class="btn-menu-mascote">
+              <span>
+                <span class="btn-menu-titulo">Atividades adaptadas</span>
+                <span class="btn-menu-desc">História da Arte, Manifestações Culturais e Música (6º ao 9º ano).</span>
+              </span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" class="btn-menu" data-destino="tela-cartoes">
+              <img src="/assets/aistudio/cart_es_a25c384b.png" alt="" class="btn-menu-mascote">
+              <span>
+                <span class="btn-menu-titulo">Cartões de comunicação visual</span>
+                <span class="btn-menu-desc">Apoio visual para rotinas e combinados de aula.</span>
+              </span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" class="btn-menu" data-destino="tela-referencias">
+              <img src="/assets/aistudio/AdapArt_ARTE___ACESSIBILIDADE__2__36d471a8.png" alt="" class="btn-menu-mascote">
+              <span>
+                <span class="btn-menu-titulo">Referências</span>
+                <span class="btn-menu-desc">Referências bibliográficas em formato ABNT.</span>
+              </span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" class="btn-menu btn-menu-branco" data-destino="tela-sobre">
+              <img src="/assets/aistudio/nos_0ad8b9fc.png" alt="" class="btn-menu-mascote">
+              <span>
+                <span class="btn-menu-titulo">Sobre o App e Fale Conosco</span>
+                <span class="btn-menu-desc">Objetivo do projeto, dúvidas e sugestões.</span>
+              </span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="rodape-menu-acao">
+        <button type="button" id="btn-voltar-inicial" class="btn btn-secundario">
+          <svg class="icone icone-destaque" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="m12 19-7-7 7-7"></path>
+          </svg>
+          <span>Voltar para a tela inicial</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TELA 3: ARCABOUÇOS LEGAIS
+         ======================================================================= -->
+    <section id="tela-leis" class="tela conteiner-tela" aria-labelledby="h1-leis">
+      <div class="titulo-banner-maos">
+        <h1 id="h1-leis" tabindex="-1">Arcabouços Legais</h1>
+        <p class="subtitulo-tela">Legislação brasileira que fundamenta o direito à educação inclusiva e ao atendimento de estudantes com TEA.</p>
+      </div>
+
+      <ol class="lista-leis">
+        <li class="cartao item-lei">
+          <div>
+            <p class="lei-categoria">Direitos no TEA</p>
+            <h2><span class="lei-numero">1)</span> Lei nº 12.764/2012 — Lei Berenice Piana</h2>
+            <p class="lei-resumo">Institui a Política Nacional de Proteção dos Direitos da Pessoa com Transtorno do Espectro Autista.</p>
+          </div>
+          <a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12764.htm" target="_blank" rel="noopener noreferrer" class="btn btn-primario">
+            <span>Consultar</span>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+          </a>
+        </li>
+
+        <li class="cartao item-lei">
+          <div>
+            <p class="lei-categoria">Garantia de educação inclusiva</p>
+            <h2><span class="lei-numero">2)</span> Lei nº 13.146/2015 — Lei Brasileira de Inclusão</h2>
+            <p class="lei-resumo">Assegura e promove o exercício dos direitos e das liberdades fundamentais da pessoa com deficiência.</p>
+          </div>
+          <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm" target="_blank" rel="noopener noreferrer" class="btn btn-primario">
+            <span>Consultar</span>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+          </a>
+        </li>
+
+        <li class="cartao item-lei">
+          <div>
+            <p class="lei-categoria">Educação como direito de todos</p>
+            <h2><span class="lei-numero">3)</span> Lei nº 9.394/1996 — LDB</h2>
+            <p class="lei-resumo">Estabelece as diretrizes e bases da educação nacional, garantindo atendimento educacional especializado.</p>
+          </div>
+          <a href="https://www.planalto.gov.br/ccivil_03/leis/l9394.htm" target="_blank" rel="noopener noreferrer" class="btn btn-primario">
+            <span>Consultar</span>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+          </a>
+        </li>
+
+        <li class="cartao item-lei">
+          <div>
+            <p class="lei-categoria">Identificação e prioridade</p>
+            <h2><span class="lei-numero">4)</span> Lei nº 13.977/2020 — Lei Romeo Mion</h2>
+            <p class="lei-resumo">Cria a Carteira de Identificação da Pessoa com Transtorno do Espectro Autista (Ciptea).</p>
+          </div>
+          <a href="https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2020/lei/l13977.htm" target="_blank" rel="noopener noreferrer" class="btn btn-primario">
+            <span>Consultar</span>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+          </a>
+        </li>
+
+        <li class="cartao item-lei">
+          <div>
+            <p class="lei-categoria">Base constitucional</p>
+            <h2><span class="lei-numero">5)</span> Constituição Federal de 1988 — arts. 205 e 208</h2>
+            <p class="lei-resumo">Define a educação como direito de todos e dever do Estado, incluindo o atendimento educacional especializado.</p>
+          </div>
+          <a href="https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" target="_blank" rel="noopener noreferrer" class="btn btn-primario">
+            <span>Consultar</span>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+          </a>
+        </li>
+
+        <li class="cartao item-lei">
+          <div>
+            <p class="lei-categoria">Educação especial e AEE</p>
+            <h2><span class="lei-numero">6)</span> Decreto nº 7.611/2011</h2>
+            <p class="lei-resumo">Dispõe sobre a educação especial e o atendimento educacional especializado nas redes de ensino.</p>
+          </div>
+          <a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/decreto/d7611.htm" target="_blank" rel="noopener noreferrer" class="btn btn-primario">
+            <span>Consultar</span>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+          </a>
+        </li>
+
+        <li class="cartao item-lei">
+          <div>
+            <p class="lei-categoria">Regulamentação da Lei nº 12.764/2012</p>
+            <h2><span class="lei-numero">7)</span> Decreto nº 8.368/2014</h2>
+            <p class="lei-resumo">Regulamenta a Lei nº 12.764/2012 e detalha garantias de acesso à educação e aos serviços de apoio.</p>
+          </div>
+          <a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/decreto/d8368.htm" target="_blank" rel="noopener noreferrer" class="btn btn-primario">
+            <span>Consultar</span>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+          </a>
+        </li>
+
+        <li class="cartao item-lei">
+          <div>
+            <p class="lei-categoria">Proteção integral</p>
+            <h2><span class="lei-numero">8)</span> Lei nº 8.069/1990 — ECA, art. 54</h2>
+            <p class="lei-resumo">Garante à criança e ao adolescente com deficiência o atendimento educacional especializado na rede regular.</p>
+          </div>
+          <a href="https://www.planalto.gov.br/ccivil_03/leis/l8069.htm" target="_blank" rel="noopener noreferrer" class="btn btn-primario">
+            <span>Consultar</span>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+          </a>
+        </li>
+      </ol>
+    </section>
+
+    <!-- =======================================================================
+         TELA 4: VÍDEOS
+         ======================================================================= -->
+    <section id="tela-videos" class="tela conteiner-tela" aria-labelledby="h1-videos">
+      <div class="titulo-banner-maos" style="text-align: center;">
+        <h1 id="h1-videos" tabindex="-1">Vídeos Tutoriais</h1>
+        <p class="subtitulo-tela" style="max-width: 680px; margin-left: auto; margin-right: auto;">Conteúdos audiovisuais de apoio para professores de Arte. Você pode assistir aqui ou abrir diretamente no YouTube.</p>
+      </div>
+
+      <div class="grade-videos">
+        <article class="cartao cartao-video">
+          <div>
+            <h2>AdapArt: Conheça o aplicativo que facilita a criação de atividades acessíveis para professores</h2>
+            <div class="moldura-video">
+              <iframe src="https://www.youtube-nocookie.com/embed/vkbD-qwGxoU" title="AdapArt: Conheça o aplicativo que facilita a criação de atividades acessíveis para professores" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <p class="texto-autoria">Vídeo de apresentação do AdapArt, mostrando como o aplicativo apoia professores na criação e adaptação de atividades acessíveis.</p>
+          </div>
+          <div>
+            <a href="https://www.youtube.com/watch?v=vkbD-qwGxoU" target="_blank" rel="noopener noreferrer" class="btn btn-primario">
+              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+              <span>Assistir no YouTube</span>
+            </a>
+          </div>
+        </article>
+
+        <article class="cartao cartao-video">
+          <div>
+            <h2>Canva para Professores: Como fazer o cadastro e conseguir acesso gratuito aos recursos educacionais!</h2>
+            <div class="moldura-video">
+              <iframe src="https://www.youtube-nocookie.com/embed/ebTr0Po1rJA" title="Canva para Professores: Como fazer o cadastro e conseguir acesso gratuito aos recursos educacionais!" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <p class="texto-autoria">Passo a passo simples para professores fazerem o cadastro gratuito e conseguirem acesso aos recursos educacionais do Canva.</p>
+          </div>
+          <div>
+            <a href="https://www.youtube.com/watch?v=ebTr0Po1rJA" target="_blank" rel="noopener noreferrer" class="btn btn-primario">
+              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+              <span>Assistir no YouTube</span>
+            </a>
+          </div>
+        </article>
+
+        <article class="cartao cartao-video">
+          <div>
+            <h2>Como editar atividades em PDF no Canva? Transforme seus materiais em arquivos editáveis!</h2>
+            <div class="moldura-video">
+              <iframe src="https://www.youtube-nocookie.com/embed/spfA7lV05Gc" title="Como editar atividades em PDF no Canva? Transforme seus materiais em arquivos editáveis!" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <p class="texto-autoria">Tutorial prático mostrando como editar atividades em PDF no Canva e transformar seus materiais em arquivos editáveis.</p>
+          </div>
+          <div>
+            <a href="https://www.youtube.com/watch?v=spfA7lV05Gc" target="_blank" rel="noopener noreferrer" class="btn btn-primario">
+              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+              <span>Assistir no YouTube</span>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TELA 5: ATIVIDADES ADAPTADAS (COM FILTRO 6º AO 9º ANO)
+         ======================================================================= -->
+    <section id="tela-atividades" class="tela conteiner-tela" aria-labelledby="h1-atividades">
+      <div class="titulo-banner-maos">
+        <h1 id="h1-atividades" tabindex="-1">Atividades Adaptadas</h1>
+        <p class="subtitulo-tela">Acesse as pastas temáticas no Google Drive com propostas e templates editáveis para os Anos Finais do Ensino Fundamental.</p>
+      </div>
+
+      <div class="grade-atividades">
+        <article class="cartao cartao-atividade">
+          <div>
+            <div style="display:flex; justify-content:center; margin-bottom:1rem;">
+              <img
+                src="/assets/aistudio/historia_a76bdf94.png"
+                alt="Exemplos de atividades adaptadas de História da Arte"
+                style="display:block; margin:0 auto; width:100%; max-width:320px; height:auto;"
+              >
+            </div>
+            <h2>História da Arte</h2>
+            <p class="lei-resumo">Conteúdos das atividades: Arte Egípcia; Arte Grega; Arte Medieval; Renascimento; Barroco.</p>
+          </div>
+          <button type="button" class="btn btn-primario" data-destino="tela-historia-arte" id="btn-abrir-historia-arte">
+            <span>Acessar atividades</span>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </button>
+        </article>
+
+        <article class="cartao cartao-atividade">
+          <div>
+            <div style="display:flex; justify-content:center; margin-bottom:1rem;">
+              <img
+                src="/assets/aistudio/Design_sem_nome__1__fd73b2ce.png"
+                alt="Exemplos de atividades adaptadas de Manifestações Culturais"
+                style="display:block; margin:0 auto; width:100%; max-width:320px; height:auto;"
+              >
+            </div>
+            <h2>Manifestações Culturais</h2>
+            <p class="lei-resumo">Conteúdos das atividades: Marabaixo; Carimbó; Círio de Nazaré; Festival de Parintins; Cerâmica Marajoara.</p>
+          </div>
+          <button type="button" class="btn btn-primario" data-destino="tela-manifestacoes-culturais" id="btn-abrir-manifestacoes-culturais">
+            <span>Acessar atividades</span>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </button>
+        </article>
+
+        <article class="cartao cartao-atividade">
+          <div>
+            <div style="display:flex; justify-content:center; margin-bottom:1rem;">
+              <img
+                src="/assets/aistudio/Design_sem_nome__2__4a917482.png"
+                alt="Exemplos de atividades adaptadas de Música"
+                style="display:block; margin:0 auto; width:100%; max-width:320px; height:auto;"
+              >
+            </div>
+            <h2>Música</h2>
+            <p class="lei-resumo">Conteúdos das atividades: Música Indígena; Música Medieval; Elementos do Som; Elementos do Som II; Ritmo.</p>
+          </div>
+          <button type="button" class="btn btn-primario" data-destino="tela-musica" id="btn-abrir-musica">
+            <span>Acessar atividades</span>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TELA 5B: PDFs — HISTÓRIA DA ARTE
+         ======================================================================= -->
+    <section id="tela-historia-arte" class="tela conteiner-tela" aria-labelledby="h1-historia-arte">
+      <div class="titulo-banner-maos" style="text-align:center;">
+        <h1 id="h1-historia-arte" tabindex="-1">História da Arte</h1>
+        <p class="subtitulo-tela" style="margin-left:auto; margin-right:auto;">Baixe ou visualize as atividades adaptadas em PDF diretamente no seu celular ou computador.</p>
+      </div>
+
+      <ol class="lista-leis" style="list-style:none; padding:0; margin:0; display:grid; gap:1rem;">
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">1</span>
+            <div>
+              <h2 style="margin:0;">Arte Egípcia</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 3,3 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="arte-egipcia">Visualizar</button>
+            <a href="/assets/aistudio/Arte_Eg_pcia_c529ec7d.pdf" download="Arte Egipcia - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">2</span>
+            <div>
+              <h2 style="margin:0;">Arte Grega</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 2,0 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="arte-grega">Visualizar</button>
+            <a href="/assets/aistudio/Arte_Grega_8cea1d55.pdf" download="Arte Grega - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">3</span>
+            <div>
+              <h2 style="margin:0;">Arte Medieval</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 3,3 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="arte-medieval">Visualizar</button>
+            <a href="/assets/aistudio/Arte_Medieval_5041b51f.pdf" download="Arte Medieval - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">4</span>
+            <div>
+              <h2 style="margin:0;">Renascimento</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 2,3 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="renascimento">Visualizar</button>
+            <a href="/assets/aistudio/Renascimento_8608e547.pdf" download="Renascimento - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">5</span>
+            <div>
+              <h2 style="margin:0;">Barroco</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 5,5 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="barroco">Visualizar</button>
+            <a href="/assets/aistudio/Barroco_1c69c4c0.pdf" download="Barroco - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+      </ol>
+
+      <div style="display:flex; justify-content:center; margin-top:1.5rem;">
+        <button type="button" class="btn btn-secundario" id="btn-voltar-atividades">Voltar para Atividades Adaptadas</button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TELA 5C: PDFs — MANIFESTAÇÕES CULTURAIS
+         ======================================================================= -->
+    <section id="tela-manifestacoes-culturais" class="tela conteiner-tela" aria-labelledby="h1-manifestacoes-culturais">
+      <div class="titulo-banner-maos" style="text-align:center;">
+        <h1 id="h1-manifestacoes-culturais" tabindex="-1">Manifestações Culturais</h1>
+        <p class="subtitulo-tela" style="margin-left:auto; margin-right:auto;">Baixe ou visualize as atividades adaptadas em PDF diretamente no seu celular ou computador.</p>
+      </div>
+
+      <ol class="lista-leis" style="list-style:none; padding:0; margin:0; display:grid; gap:1rem;">
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">1</span>
+            <div>
+              <h2 style="margin:0;">Marabaixo</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 2,6 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="marabaixo">Visualizar</button>
+            <a href="/assets/aistudio/MARABAIXO_314ed3fe.pdf" download="Marabaixo - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">2</span>
+            <div>
+              <h2 style="margin:0;">Carimbó</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 3,0 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="carimbo">Visualizar</button>
+            <a href="/assets/aistudio/CARIMB__a6c73c34.pdf" download="Carimbo - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">3</span>
+            <div>
+              <h2 style="margin:0;">Círio de Nazaré</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 2,6 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="cirio-de-nazare">Visualizar</button>
+            <a href="/assets/aistudio/C_RIO_DE_NAZAR__a12bd31a.pdf" download="Cirio de Nazare - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">4</span>
+            <div>
+              <h2 style="margin:0;">Festival de Parintins</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 3,6 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="festival-de-parintins">Visualizar</button>
+            <a href="/assets/aistudio/festival_de_parintins_95d771d0.pdf" download="Festival de Parintins - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">5</span>
+            <div>
+              <h2 style="margin:0;">Cerâmica Marajoara</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 1,8 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="ceramica-marajoara">Visualizar</button>
+            <a href="/assets/aistudio/CER_MICA_MARAJOARA_aa168295.pdf" download="Ceramica Marajoara - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+      </ol>
+
+      <div style="display:flex; justify-content:center; margin-top:1.5rem;">
+        <button type="button" class="btn btn-secundario" id="btn-voltar-atividades-cultura">Voltar para Atividades Adaptadas</button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TELA 5D: PDFs — MÚSICA
+         ======================================================================= -->
+    <section id="tela-musica" class="tela conteiner-tela" aria-labelledby="h1-musica">
+      <div class="titulo-banner-maos" style="text-align:center;">
+        <h1 id="h1-musica" tabindex="-1">Música</h1>
+        <p class="subtitulo-tela" style="margin-left:auto; margin-right:auto;">Baixe ou visualize as atividades adaptadas em PDF diretamente no seu celular ou computador.</p>
+      </div>
+
+      <ol class="lista-leis" style="list-style:none; padding:0; margin:0; display:grid; gap:1rem;">
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">1</span>
+            <div>
+              <h2 style="margin:0;">Música Indígena</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 2,0 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="musica-indigena">Visualizar</button>
+            <a href="/assets/aistudio/musica_ind_gena_0e2392bd.pdf" download="Musica Indigena - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">2</span>
+            <div>
+              <h2 style="margin:0;">Música Medieval</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 3,2 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="musica-medieval">Visualizar</button>
+            <a href="/assets/aistudio/musica_medieval_a7f62930.pdf" download="Musica Medieval - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">3</span>
+            <div>
+              <h2 style="margin:0;">Elementos do Som 1</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 4,4 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="elementos-do-som-1">Visualizar</button>
+            <a href="/assets/aistudio/elementos_do_som_I_66f2ac28.pdf" download="Elementos do Som 1 - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">4</span>
+            <div>
+              <h2 style="margin:0;">Elementos do Som 2</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 3,3 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="elementos-do-som-2">Visualizar</button>
+            <a href="/assets/aistudio/elementos_do_som_II_7741b81b.pdf" download="Elementos do Som 2 - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+
+        <li class="cartao" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="lei-numero" aria-hidden="true">5</span>
+            <div>
+              <h2 style="margin:0;">Ritmo</h2>
+              <p class="lei-resumo" style="margin:0.25rem 0 0;">PDF · 2 páginas · 1,8 MB</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="ritmo">Visualizar</button>
+            <a href="/assets/aistudio/ritmo_d0da124a.pdf" download="Ritmo - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+          </div>
+        </li>
+      </ol>
+
+      <div style="display:flex; justify-content:center; margin-top:1.5rem;">
+        <button type="button" class="btn btn-secundario" id="btn-voltar-atividades-musica">Voltar para Atividades Adaptadas</button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TELA 6: CARTÕES DE COMUNICAÇÃO VISUAL
+         ======================================================================= -->
+    <section id="tela-cartoes" class="tela conteiner-tela" aria-labelledby="h1-cartoes">
+      <div class="titulo-banner-maos">
+        <h1 id="h1-cartoes" tabindex="-1">Cartões de Comunicação Visual</h1>
+        <p class="subtitulo-tela">Recursos gráficos para facilitar a comunicação, a autonomia e a organização da rotina nas aulas de Arte.</p>
+      </div>
+
+      <div class="cartao" style="display:grid; gap:1.5rem;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:1.25rem;">
+          <img
+            src="/assets/aistudio/Design_sem_nome__3__21a9ea9e.png"
+            alt="Pranchas de comunicação visual ilustradas"
+            style="display:block; width:144px; max-width:100%; height:auto; flex-shrink:0;"
+          >
+          <div>
+            <h2 style="margin:0;">Biblioteca de cartões visuais</h2>
+            <p class="lei-resumo" style="margin:0.25rem 0 0;">
+              Coleção de cartões de comunicação visual para apoiar rotinas, instruções passo a passo, escolhas de materiais e previsibilidade nas aulas de Arte. Visualize todas as páginas aqui no aplicativo ou baixe o PDF direto no celular.
+            </p>
+          </div>
+        </div>
+
+        <div class="grade-atividades" style="grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));">
+          <article class="cartao cartao-atividade" style="gap:1rem;">
+            <div>
+              <button type="button" class="btn-visualizar-pdf" data-pdf-id="cartoes-menina" style="display:block; width:100%; padding:0; border:1px solid var(--borda); border-radius:16px; overflow:hidden; background:#fff; cursor:pointer; margin-bottom:1rem;">
+                <img src="/assets/aistudio/previews/cartoes_menina_p1.jpg" alt="Cartões de Comunicação Visual (Menina) — página 1" style="display:block; width:100%; max-height:360px; object-fit:contain; background:#fff;">
+              </button>
+              <h3 style="margin:0 0 0.35rem;">Cartões de Comunicação Visual — Menina</h3>
+              <p class="lei-resumo" style="margin:0;">PDF · 4 páginas (36 cartões) · 104 KB</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+              <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="cartoes-menina">Visualizar</button>
+              <a href="/assets/aistudio/Cartoes_Comunicacao_Visual_Arte_6abe56f7.pdf" download="Cartoes Comunicacao Visual - Menina - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+            </div>
+          </article>
+
+          <article class="cartao cartao-atividade" style="gap:1rem;">
+            <div>
+              <button type="button" class="btn-visualizar-pdf" data-pdf-id="cartoes-menino" style="display:block; width:100%; padding:0; border:1px solid var(--borda); border-radius:16px; overflow:hidden; background:#fff; cursor:pointer; margin-bottom:1rem;">
+                <img src="/assets/aistudio/previews/cartoes_menino_p1.jpg" alt="Cartões de Comunicação Visual (Menino) — página 1" style="display:block; width:100%; max-height:360px; object-fit:contain; background:#fff;">
+              </button>
+              <h3 style="margin:0 0 0.35rem;">Cartões de Comunicação Visual — Menino</h3>
+              <p class="lei-resumo" style="margin:0;">PDF · 4 páginas (36 cartões) · 98 KB</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+              <button type="button" class="btn btn-secundario btn-visualizar-pdf" data-pdf-id="cartoes-menino">Visualizar</button>
+              <a href="/assets/aistudio/Cartoes_Comunicacao_Visual_Arte_Menino__1__b0108b81.pdf" download="Cartoes Comunicacao Visual - Menino - AdapArt.pdf" class="btn btn-primario">Baixar PDF</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TELA 7: REFERÊNCIAS (FORMATO ABNT — FÁCIL DE EDITAR)
+         ======================================================================= -->
+    <section id="tela-referencias" class="tela conteiner-tela" aria-labelledby="h1-referencias">
+      <div class="titulo-banner-maos">
+        <h1 id="h1-referencias" tabindex="-1">Referências</h1>
+      </div>
+
+      <div class="cartao">
+        <ul class="lista-referencias">
+          <li>BRASIL. Constituição da República Federativa do Brasil de 1988. Brasília, DF: Presidência da República, 1988.</li>
+          <li>BRASIL. Lei nº 8.069, de 13 de julho de 1990. Dispõe sobre o Estatuto da Criança e do Adolescente e dá outras providências. Brasília, DF: Presidência da República, 1990.</li>
+          <li>BRASIL. Lei nº 9.394, de 20 de dezembro de 1996. Estabelece as diretrizes e bases da educação nacional. Brasília, DF: Presidência da República, 1996.</li>
+          <li>BRASIL. Decreto nº 7.611, de 17 de novembro de 2011. Dispõe sobre a educação especial, o atendimento educacional especializado e dá outras providências. Brasília, DF: Presidência da República, 2011.</li>
+          <li>BRASIL. Lei nº 12.764, de 27 de dezembro de 2012. Institui a Política Nacional de Proteção dos Direitos da Pessoa com Transtorno do Espectro Autista. Brasília, DF: Presidência da República, 2012.</li>
+          <li>BRASIL. Decreto nº 8.368, de 2 de dezembro de 2014. Regulamenta a Lei nº 12.764, de 27 de dezembro de 2012. Brasília, DF: Presidência da República, 2014.</li>
+          <li>BRASIL. Lei nº 13.146, de 6 de julho de 2015. Institui a Lei Brasileira de Inclusão da Pessoa com Deficiência (Estatuto da Pessoa com Deficiência). Brasília, DF: Presidência da República, 2015.</li>
+          <li>BRASIL. Lei nº 13.977, de 8 de janeiro de 2020. Altera a Lei nº 12.764, de 27 de dezembro de 2012 (Lei Romeo Mion). Brasília, DF: Presidência da República, 2020.</li>
+          <!-- INSIRA SUAS REFERÊNCIAS ADICIONAIS ABAIXO, UMA POR <li> -->
+        </ul>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TELA 8: SOBRE O APP E FALE CONOSCO
+         ======================================================================= -->
+    <section id="tela-sobre" class="tela conteiner-tela" aria-labelledby="h1-sobre">
+      <div class="titulo-banner-maos">
+        <h1 id="h1-sobre" tabindex="-1">Sobre o App e Fale Conosco</h1>
+        <p class="subtitulo-tela">Conheça o propósito do AdapArt e entre em contato para enviar dúvidas ou sugestões.</p>
+      </div>
+
+      <div class="grade-sobre">
+        <article class="cartao" style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <img
+              src="/assets/aistudio/AdapArt_ARTE___ACESSIBILIDADE__5__030288fd.png"
+              alt="Visualização do aplicativo AdapArt em um smartphone"
+              width="1414"
+              height="2000"
+              style="width:88px; height:auto; flex-shrink:0; object-fit:contain;"
+            />
+            <h2>Sobre o aplicativo</h2>
+          </div>
+          <p>O AdapArt é um aplicativo de apoio à produção de atividades adaptadas para alunos com Transtorno do Espectro Autista (TEA).</p>
+          <p class="texto-autoria">Aplicativo desenvolvido por Adriano Duarte Cardoso, sob orientação da Dra. Karilane Maria Silvino Rodrigues, no Mestrado Profissional em Educação Inclusiva em Rede Nacional (PROFEI).</p>
+        </article>
+
+        <article class="cartao" style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="display:flex; flex-direction:column; gap:0.5rem;">
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <img
+                src="/assets/aistudio/fale_bc77cfa5.png"
+                alt="Ilustração de atendimento com fone de ouvido e balão de mensagem"
+                width="1414"
+                height="2000"
+                style="width:104px; height:auto; margin:-12px 0; flex-shrink:0; object-fit:contain;"
+              />
+              <h2>Fale conosco</h2>
+            </div>
+            <p class="texto-autoria">Tem dúvidas, sugestões de adaptação ou comentários sobre o uso do AdapArt em sala de aula? Entre em contato pelos canais abaixo.</p>
+          </div>
+          <div style="display:grid; gap:0.75rem;">
+            <div style="border:1px solid var(--borda); border-radius:16px; padding:0.9rem 1rem; display:grid; gap:0.5rem;">
+              <strong style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--primaria);">Telefone / Contato</strong>
+              <span style="font-weight:600;">(96) 9 9195-6117</span>
+              <div>
+                <a href="tel:+5596991956117" class="btn btn-primario" style="min-height:40px; padding:0.5rem 1rem; font-size:0.9rem;">Ligar</a>
+              </div>
+            </div>
+            <div style="border:1px solid var(--borda); border-radius:16px; padding:0.9rem 1rem; display:grid; gap:0.5rem;">
+              <strong style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--primaria);">E-mail do AdapArt</strong>
+              <span style="font-weight:600; word-break:break-all;">adapart27@gmail.com</span>
+              <div>
+                <a href="mailto:adapart27@gmail.com?subject=AdapArt%20%E2%80%94%20Contato%20e%20Sugest%C3%B5es" class="btn btn-primario" style="min-height:40px; padding:0.5rem 1rem; font-size:0.9rem;">Enviar e-mail</a>
+              </div>
+            </div>
+            <div style="border:1px solid var(--borda); border-radius:16px; padding:0.9rem 1rem; display:grid; gap:0.5rem;">
+              <strong style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--primaria);">Desenvolvedor / Pesquisador</strong>
+              <span style="font-weight:600; word-break:break-all;">adrianoduartecardoso25@gmail.com</span>
+              <div>
+                <a href="mailto:adrianoduartecardoso25@gmail.com?subject=AdapArt%20%E2%80%94%20Contato%20com%20o%20Pesquisador" class="btn btn-primario" style="min-height:40px; padding:0.5rem 1rem; font-size:0.9rem;">Enviar e-mail</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <article class="cartao" style="margin-top:1.5rem; display:flex; flex-direction:column; gap:1rem;" aria-labelledby="h2-declaracao-ia">
+        <div>
+          <h2 id="h2-declaracao-ia" style="margin-bottom:0.25rem;">Declaração de Uso de Inteligência Artificial</h2>
+          <p class="lei-resumo" style="margin:0;">Documento assinado digitalmente — disponível apenas para consulta e visualização dentro do aplicativo (sem opção de download).</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:1.25rem; border:1px solid var(--borda); border-radius:20px; padding:1rem; background:var(--fundo-pagina);">
+          <button type="button" class="btn-visualizar-pdf" data-pdf-id="declaracao-uso-ia" aria-label="Ampliar visualização da Declaração de Uso de Inteligência Artificial" style="padding:0; border:1px solid var(--borda); border-radius:14px; overflow:hidden; background:#fff; cursor:pointer; max-width:260px; width:100%;">
+            <img
+              src="/assets/aistudio/previews/declaracao_uso_ia_p1.jpg"
+              alt="Declaração de Uso de Inteligência Artificial assinada digitalmente por Adriano Duarte Cardoso — página 1"
+              width="1407"
+              height="1988"
+              draggable="false"
+              oncontextmenu="return false;"
+              style="display:block; width:100%; height:auto; max-height:360px; object-fit:contain; user-select:none;"
+            />
+          </button>
+          <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:0.75rem; align-items:flex-start;">
+            <h3 style="margin:0; font-size:1.15rem;">Declaração de Uso de Inteligência Artificial</h3>
+            <p class="lei-resumo" style="margin:0;">Documento oficial · 1 página · Somente visualização</p>
+            <p style="margin:0;">Clique na imagem ou no botão abaixo para visualizar o documento assinado em tela maior dentro do aplicativo.</p>
+            <button type="button" class="btn btn-primario btn-visualizar-pdf" data-pdf-id="declaracao-uso-ia" style="min-height:46px;">Visualizar documento</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape-interno">
+      <p><strong>AdapArt — Arte &amp; Acessibilidade</strong></p>
+      <p>A arte é para todos — e a acessibilidade transforma.</p>
+    </div>
+  </footer>
+
+  <div id="modal-pdf-viewer" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-modal-pdf" style="position:fixed; inset:0; z-index:999; background:rgba(7,21,34,0.82); padding:0.75rem; display:none; align-items:center; justify-content:center;">
+    <div style="width:100%; max-width:900px; max-height:92vh; display:flex; flex-direction:column; border-radius:24px; overflow:hidden; background:var(--fundo-pagina); border:1px solid var(--borda);">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; padding:0.85rem 1.25rem; background:var(--fundo-cartao); border-bottom:1px solid var(--borda);">
+        <div style="min-width:0; flex:1;">
+          <h2 id="titulo-modal-pdf" style="margin:0; font-size:1.05rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></h2>
+          <p id="meta-modal-pdf" class="lei-resumo" style="margin:0.15rem 0 0; font-size:0.85rem;"></p>
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-shrink:0;">
+          <a id="download-modal-pdf-topo" href="#" download class="btn btn-primario" style="min-height:40px; padding:0.5rem 1rem; font-size:0.9rem;">Baixar PDF</a>
+          <button type="button" id="btn-fechar-modal-pdf" class="btn btn-secundario" style="min-height:40px; padding:0.5rem 0.9rem;">Fechar</button>
+        </div>
+      </div>
+      <div id="barra-zoom-modal-pdf" style="display:none; flex-wrap:wrap; align-items:center; justify-content:center; gap:0.5rem; padding:0.6rem 1rem; background:var(--fundo-cartao); border-bottom:1px solid var(--borda);">
+        <span style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--texto-secundario); margin-right:0.25rem;">Zoom</span>
+        <button type="button" id="btn-zoom-menos" class="btn btn-secundario" aria-label="Diminuir zoom" style="min-height:36px; min-width:36px; padding:0.25rem 0.65rem;">−</button>
+        <span id="valor-zoom-modal-pdf" aria-live="polite" style="min-width:52px; text-align:center; font-size:0.9rem; font-weight:600;">100%</span>
+        <button type="button" id="btn-zoom-mais" class="btn btn-secundario" aria-label="Aumentar zoom" style="min-height:36px; min-width:36px; padding:0.25rem 0.65rem;">+</button>
+        <button type="button" id="btn-zoom-reset" class="btn btn-secundario" aria-label="Restaurar zoom para 100%" style="min-height:36px; padding:0.25rem 0.75rem; font-size:0.85rem;">100%</button>
+      </div>
+      <div id="conteudo-modal-pdf" style="flex:1; overflow-y:auto; padding:1rem; display:grid; gap:1rem;"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT — NAVEGAÇÃO ENTRE TELAS, FILTROS E MODO CLARO/ESCURO
+       ========================================================================= -->
+  <script>
+    (function () {
+      const titulosTelas = {
+        "tela-inicial": "Início",
+        "tela-menu": "Menu Principal",
+        "tela-leis": "Arcabouços Legais",
+        "tela-videos": "Vídeos Tutoriais",
+        "tela-atividades": "Atividades Adaptadas",
+        "tela-historia-arte": "História da Arte",
+        "tela-manifestacoes-culturais": "Manifestações Culturais",
+        "tela-musica": "Música",
+        "tela-cartoes": "Cartões de Comunicação Visual",
+        "tela-referencias": "Referências",
+        "tela-sobre": "Sobre o App e Fale Conosco"
+      };
+
+      const cabecalho = document.getElementById("cabecalho-navegacao");
+      const barraInicial = document.getElementById("barra-tema-inicial");
+      const btnVoltar = document.getElementById("btn-voltar");
+      const btnAtalhoMenu = document.getElementById("btn-atalho-menu");
+      const tituloBarraSuperior = document.getElementById("titulo-barra-superior");
+      const todasAsTelas = document.querySelectorAll(".tela");
+
+      let telaAtual = "tela-inicial";
+
+      function irParaTela(idTela, moverFoco = true) {
+        if (!titulosTelas[idTela]) return;
+        telaAtual = idTela;
+
+        todasAsTelas.forEach((secao) => {
+          secao.classList.toggle("ativa", secao.id === idTela);
+        });
+
+        const ehInicial = idTela === "tela-inicial";
+        document.body.classList.toggle("tela-inicial-ativa", ehInicial);
+        cabecalho.hidden = ehInicial;
+        barraInicial.hidden = !ehInicial;
+        btnAtalhoMenu.hidden = idTela === "tela-menu";
+        tituloBarraSuperior.textContent = titulosTelas[idTela];
+
+        window.scrollTo(0, 0);
+        if (moverFoco) {
+          const secaoAtiva = document.getElementById(idTela);
+          const tituloH1 = secaoAtiva ? secaoAtiva.querySelector("h1") : null;
+          if (tituloH1) tituloH1.focus();
+        }
+      }
+
+      document.getElementById("btn-entrar").addEventListener("click", () => irParaTela("tela-menu"));
+      btnVoltar.addEventListener("click", () => {
+        if (telaAtual === "tela-menu") {
+          irParaTela("tela-inicial");
+        } else if (telaAtual === "tela-historia-arte" || telaAtual === "tela-manifestacoes-culturais" || telaAtual === "tela-musica") {
+          irParaTela("tela-atividades");
+        } else {
+          irParaTela("tela-menu");
+        }
+      });
+      btnAtalhoMenu.addEventListener("click", () => irParaTela("tela-menu"));
+      document.getElementById("btn-voltar-inicial").addEventListener("click", () => irParaTela("tela-inicial"));
+      document.getElementById("btn-abrir-historia-arte").addEventListener("click", () => irParaTela("tela-historia-arte"));
+      document.getElementById("btn-abrir-manifestacoes-culturais").addEventListener("click", () => irParaTela("tela-manifestacoes-culturais"));
+      document.getElementById("btn-abrir-musica").addEventListener("click", () => irParaTela("tela-musica"));
+      document.getElementById("btn-voltar-atividades").addEventListener("click", () => irParaTela("tela-atividades"));
+      document.getElementById("btn-voltar-atividades-cultura").addEventListener("click", () => irParaTela("tela-atividades"));
+      document.getElementById("btn-voltar-atividades-musica").addEventListener("click", () => irParaTela("tela-atividades"));
+
+      document.querySelectorAll(".btn-menu[data-destino]").forEach((botao) => {
+        botao.addEventListener("click", () => irParaTela(botao.getAttribute("data-destino")));
+      });
+
+      // Alternância de Modo Claro / Escuro
+      const botoesTema = document.querySelectorAll(".btn-tema");
+
+      function aplicarTema(escuro) {
+        document.documentElement.classList.toggle("dark", escuro);
+        botoesTema.forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(escuro));
+          const rotulo = btn.querySelector(".texto-tema");
+          const icone = btn.querySelector(".icone-tema");
+          if (rotulo) rotulo.textContent = escuro ? "Modo claro" : "Modo escuro";
+          if (icone) {
+            icone.innerHTML = escuro
+              ? '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>'
+              : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>';
+          }
+        });
+      }
+
+      const temaSalvo = localStorage.getItem("adapart-tema");
+      const prefereEscuro = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      aplicarTema(temaSalvo ? temaSalvo === "escuro" : prefereEscuro);
+
+      botoesTema.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const modoEscuroAtivo = !document.documentElement.classList.contains("dark");
+          aplicarTema(modoEscuroAtivo);
+          localStorage.setItem("adapart-tema", modoEscuroAtivo ? "escuro" : "claro");
+        });
+      });
+
+      const pdfsHistoriaArte = {
+        "arte-egipcia": {
+          titulo: "Arte Egípcia",
+          meta: "PDF · 2 páginas · 3,3 MB",
+          url: "/assets/aistudio/Arte_Eg_pcia_c529ec7d.pdf",
+          fileName: "Arte Egipcia - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/Atividades_Adaptadas_Historia_da_Arte.pdf__3__e95ffb05.jpg",
+            "/assets/aistudio/Atividades_Adaptadas_Historia_da_Arte.pdf__4__62c2b84b.jpg"
+          ]
+        },
+        "arte-grega": {
+          titulo: "Arte Grega",
+          meta: "PDF · 2 páginas · 2,0 MB",
+          url: "/assets/aistudio/Arte_Grega_8cea1d55.pdf",
+          fileName: "Arte Grega - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/arte_grega_p1.jpg",
+            "/assets/aistudio/previews/arte_grega_p2.jpg"
+          ]
+        },
+        "arte-medieval": {
+          titulo: "Arte Medieval",
+          meta: "PDF · 2 páginas · 3,3 MB",
+          url: "/assets/aistudio/Arte_Medieval_5041b51f.pdf",
+          fileName: "Arte Medieval - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/arte_medieval_p1.jpg",
+            "/assets/aistudio/previews/arte_medieval_p2.jpg"
+          ]
+        },
+        "renascimento": {
+          titulo: "Renascimento",
+          meta: "PDF · 2 páginas · 2,3 MB",
+          url: "/assets/aistudio/Renascimento_8608e547.pdf",
+          fileName: "Renascimento - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/renascimento_p1.jpg",
+            "/assets/aistudio/previews/renascimento_p2.jpg"
+          ]
+        },
+        "barroco": {
+          titulo: "Barroco",
+          meta: "PDF · 2 páginas · 5,5 MB",
+          url: "/assets/aistudio/Barroco_1c69c4c0.pdf",
+          fileName: "Barroco - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/barroco_p1.jpg",
+            "/assets/aistudio/previews/barroco_p2.jpg"
+          ]
+        },
+        "marabaixo": {
+          titulo: "Marabaixo",
+          meta: "PDF · 2 páginas · 2,6 MB",
+          url: "/assets/aistudio/MARABAIXO_314ed3fe.pdf",
+          fileName: "Marabaixo - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/marabaixo_p1.jpg",
+            "/assets/aistudio/previews/marabaixo_p2.jpg"
+          ]
+        },
+        "carimbo": {
+          titulo: "Carimbó",
+          meta: "PDF · 2 páginas · 3,0 MB",
+          url: "/assets/aistudio/CARIMB__a6c73c34.pdf",
+          fileName: "Carimbo - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/carimbo_p1.jpg",
+            "/assets/aistudio/previews/carimbo_p2.jpg"
+          ]
+        },
+        "cirio-de-nazare": {
+          titulo: "Círio de Nazaré",
+          meta: "PDF · 2 páginas · 2,6 MB",
+          url: "/assets/aistudio/C_RIO_DE_NAZAR__a12bd31a.pdf",
+          fileName: "Cirio de Nazare - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/cirio_nazare_p1.jpg",
+            "/assets/aistudio/previews/cirio_nazare_p2.jpg"
+          ]
+        },
+        "festival-de-parintins": {
+          titulo: "Festival de Parintins",
+          meta: "PDF · 2 páginas · 3,6 MB",
+          url: "/assets/aistudio/festival_de_parintins_95d771d0.pdf",
+          fileName: "Festival de Parintins - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/parintins_p1.jpg",
+            "/assets/aistudio/previews/parintins_p2.jpg"
+          ]
+        },
+        "ceramica-marajoara": {
+          titulo: "Cerâmica Marajoara",
+          meta: "PDF · 2 páginas · 1,8 MB",
+          url: "/assets/aistudio/CER_MICA_MARAJOARA_aa168295.pdf",
+          fileName: "Ceramica Marajoara - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/marajoara_p1.jpg",
+            "/assets/aistudio/previews/marajoara_p2.jpg"
+          ]
+        },
+        "musica-indigena": {
+          titulo: "Música Indígena",
+          meta: "PDF · 2 páginas · 2,0 MB",
+          url: "/assets/aistudio/musica_ind_gena_0e2392bd.pdf",
+          fileName: "Musica Indigena - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/musica_indigena_p1.jpg",
+            "/assets/aistudio/previews/musica_indigena_p2.jpg"
+          ]
+        },
+        "musica-medieval": {
+          titulo: "Música Medieval",
+          meta: "PDF · 2 páginas · 3,2 MB",
+          url: "/assets/aistudio/musica_medieval_a7f62930.pdf",
+          fileName: "Musica Medieval - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/musica_medieval_p1.jpg",
+            "/assets/aistudio/previews/musica_medieval_p2.jpg"
+          ]
+        },
+        "elementos-do-som-1": {
+          titulo: "Elementos do Som 1",
+          meta: "PDF · 2 páginas · 4,4 MB",
+          url: "/assets/aistudio/elementos_do_som_I_66f2ac28.pdf",
+          fileName: "Elementos do Som 1 - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/elementos_som_1_p1.jpg",
+            "/assets/aistudio/previews/elementos_som_1_p2.jpg"
+          ]
+        },
+        "elementos-do-som-2": {
+          titulo: "Elementos do Som 2",
+          meta: "PDF · 2 páginas · 3,3 MB",
+          url: "/assets/aistudio/elementos_do_som_II_7741b81b.pdf",
+          fileName: "Elementos do Som 2 - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/elementos_som_2_p1.jpg",
+            "/assets/aistudio/previews/elementos_som_2_p2.jpg"
+          ]
+        },
+        "ritmo": {
+          titulo: "Ritmo",
+          meta: "PDF · 2 páginas · 1,8 MB",
+          url: "/assets/aistudio/ritmo_d0da124a.pdf",
+          fileName: "Ritmo - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/ritmo_p1.jpg",
+            "/assets/aistudio/previews/ritmo_p2.jpg"
+          ]
+        },
+        "cartoes-menina": {
+          titulo: "Cartões de Comunicação Visual — Menina",
+          meta: "PDF · 4 páginas (36 cartões) · 104 KB",
+          url: "/assets/aistudio/Cartoes_Comunicacao_Visual_Arte_6abe56f7.pdf",
+          fileName: "Cartoes Comunicacao Visual - Menina - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/cartoes_menina_p1.jpg",
+            "/assets/aistudio/previews/cartoes_menina_p2.jpg",
+            "/assets/aistudio/previews/cartoes_menina_p3.jpg",
+            "/assets/aistudio/previews/cartoes_menina_p4.jpg"
+          ]
+        },
+        "cartoes-menino": {
+          titulo: "Cartões de Comunicação Visual — Menino",
+          meta: "PDF · 4 páginas (36 cartões) · 98 KB",
+          url: "/assets/aistudio/Cartoes_Comunicacao_Visual_Arte_Menino__1__b0108b81.pdf",
+          fileName: "Cartoes Comunicacao Visual - Menino - AdapArt.pdf",
+          paginas: [
+            "/assets/aistudio/previews/cartoes_menino_p1.jpg",
+            "/assets/aistudio/previews/cartoes_menino_p2.jpg",
+            "/assets/aistudio/previews/cartoes_menino_p3.jpg",
+            "/assets/aistudio/previews/cartoes_menino_p4.jpg"
+          ]
+        },
+        "declaracao-uso-ia": {
+          titulo: "Declaração de Uso de Inteligência Artificial",
+          meta: "Documento oficial · 1 página · Somente visualização",
+          permiteDownload: false,
+          permiteZoom: true,
+          url: "",
+          fileName: "",
+          paginas: [
+            "/assets/aistudio/previews/declaracao_uso_ia_p1.jpg"
+          ]
+        }
+      };
+
+      const modalPdf = document.getElementById("modal-pdf-viewer");
+      const tituloModalPdf = document.getElementById("titulo-modal-pdf");
+      const metaModalPdf = document.getElementById("meta-modal-pdf");
+      const downloadModalTopo = document.getElementById("download-modal-pdf-topo");
+      const barraZoomModal = document.getElementById("barra-zoom-modal-pdf");
+      const valorZoomModal = document.getElementById("valor-zoom-modal-pdf");
+      const btnZoomMenos = document.getElementById("btn-zoom-menos");
+      const btnZoomMais = document.getElementById("btn-zoom-mais");
+      const btnZoomReset = document.getElementById("btn-zoom-reset");
+      const conteudoModalPdf = document.getElementById("conteudo-modal-pdf");
+      let zoomAtual = 1;
+
+      function aplicarZoomModal() {
+        const pct = Math.round(zoomAtual * 100);
+        valorZoomModal.textContent = pct + "%";
+        btnZoomMenos.disabled = zoomAtual <= 1;
+        btnZoomMais.disabled = zoomAtual >= 2.5;
+        btnZoomReset.disabled = zoomAtual === 1;
+        conteudoModalPdf.querySelectorAll(".zoom-wrapper-modal").forEach((el) => {
+          el.style.width = pct + "%";
+        });
+      }
+
+      btnZoomMenos.addEventListener("click", () => {
+        zoomAtual = Math.max(1, Number((zoomAtual - 0.25).toFixed(2)));
+        aplicarZoomModal();
+      });
+      btnZoomMais.addEventListener("click", () => {
+        zoomAtual = Math.min(2.5, Number((zoomAtual + 0.25).toFixed(2)));
+        aplicarZoomModal();
+      });
+      btnZoomReset.addEventListener("click", () => {
+        zoomAtual = 1;
+        aplicarZoomModal();
+      });
+
+      function fecharModalPdf() {
+        modalPdf.hidden = true;
+        modalPdf.style.display = "none";
+        document.body.style.overflow = "";
+        zoomAtual = 1;
+      }
+
+      function abrirModalPdf(idPdf) {
+        const dados = pdfsHistoriaArte[idPdf];
+        if (!dados) return;
+        const podeBaixar = dados.permiteDownload !== false && Boolean(dados.url);
+        zoomAtual = 1;
+        tituloModalPdf.textContent = dados.titulo;
+        metaModalPdf.textContent = dados.meta;
+        if (podeBaixar) {
+          downloadModalTopo.href = dados.url;
+          downloadModalTopo.setAttribute("download", dados.fileName);
+          downloadModalTopo.style.display = "";
+        } else {
+          downloadModalTopo.removeAttribute("href");
+          downloadModalTopo.removeAttribute("download");
+          downloadModalTopo.style.display = "none";
+        }
+        barraZoomModal.style.display = "flex";
+        conteudoModalPdf.innerHTML = dados.paginas.map((src, i) => `
+          <figure style="margin:0 auto; width:100%; max-width:760px; background:#fff; border:1px solid var(--borda); border-radius:16px; overflow:hidden;">
+            <figcaption style="padding:0.5rem 1rem; font-size:0.8rem; font-weight:600; color:var(--texto-secundario); border-bottom:1px solid var(--borda);">Página ${i + 1} de ${dados.paginas.length}</figcaption>
+            <div style="overflow:auto; background:#fff;"><div class="zoom-wrapper-modal" style="width:100%; max-width:none;"><img src="${src}" alt="${dados.titulo} — página ${i + 1}" ${podeBaixar ? "" : 'draggable="false" oncontextmenu="return false;"'} style="display:block; width:100%; height:auto;${podeBaixar ? "" : " user-select:none;"}"></div></div>
+          </figure>
+        `).join("") + `
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.75rem; padding:0.5rem 0 1rem;">
+            ${podeBaixar ? `<a href="${dados.url}" download="${dados.fileName}" class="btn btn-primario">Baixar PDF</a>` : ""}
+            <button type="button" class="btn btn-secundario" id="btn-fechar-modal-pdf-rodape">Fechar visualização</button>
+          </div>
+        `;
+        aplicarZoomModal();
+        const btnRodape = document.getElementById("btn-fechar-modal-pdf-rodape");
+        if (btnRodape) btnRodape.addEventListener("click", fecharModalPdf);
+        modalPdf.hidden = false;
+        modalPdf.style.display = "flex";
+        document.body.style.overflow = "hidden";
+      }
+
+      document.querySelectorAll(".btn-visualizar-pdf").forEach((btn) => {
+        btn.addEventListener("click", () => abrirModalPdf(btn.getAttribute("data-pdf-id")));
+      });
+      document.getElementById("btn-fechar-modal-pdf").addEventListener("click", fecharModalPdf);
+      modalPdf.addEventListener("click", (e) => { if (e.target === modalPdf) fecharModalPdf(); });
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modalPdf.hidden) fecharModalPdf(); });
+
+      irParaTela("tela-inicial", false);
+    })();
+  </script>
+</body>
+</html>
